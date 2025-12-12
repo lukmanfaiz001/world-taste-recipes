@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>World Taste Recipes — Upgraded</title>
+  <meta name="description" content="World Taste Recipes — responsive recipe site for HND IT project" />
+  <style>
+    :root{
+      --orange:#ff6b00;
+      --bg:#fff8f0;
+      --card:#ffffff;
+      --muted:#6b6b6b;
+      --text:#222;
+      --border:#e9e9e9;
+    }
+    [data-theme="dark"]{
+      --orange:#ff8b3a;
+      --bg:#0f1720;
+      --card:#0b1220;
+      --muted:#a8b0b8;
+      --text:#e6eef6;
+      --border:#21303f;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      margin:0;
+      background:var(--bg);
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.45;
+    }
+
+    header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:14px 20px;
+      border-bottom:1px solid var(--border);
+      background:linear-gradient(90deg, rgba(255,107,0,0.06), transparent);
+      position:sticky;
+      top:0;
+      z-index:100;
+      backdrop-filter: blur(6px);
+    }
+    .logo{display:flex; gap:12px; align-items:center}
+    .logo img{width:48px; height:48px; border-radius:10px; object-fit:cover}
+    .logo .title{font-weight:700}
+    nav{display:flex; gap:8px; flex-wrap:wrap}
+    nav a{
+      padding:8px 10px; border-radius:8px; text-decoration:none; color:var(--text);
+      font-weight:600; font-size:14px;
+      cursor:pointer;
+    }
+    nav a.active{background:var(--card); border:1px solid var(--orange)}
+    .controls{display:flex; gap:8px; align-items:center}
+
+    main{max-width:1100px; margin:18px auto; padding:0 16px}
+    .hero{display:flex; gap:18px; align-items:center; justify-content:space-between; margin-bottom:18px}
+    .hero .left h1{margin:0; font-size:22px}
+    .search{
+      display:flex; gap:8px; align-items:center;
+      background:var(--card); padding:8px; border-radius:10px; border:1px solid var(--border);
+    }
+    .search input{border:0; outline:0; background:transparent; padding:6px; width:260px}
+    .grid{display:grid; gap:18px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr))}
+    .card{background:var(--card); border:1px solid var(--border); border-radius:12px; overflow:hidden; box-shadow: 0 6px 18px rgba(2,6,23,0.03)}
+    .card img{width:100%; height:150px; object-fit:cover}
+    .card-body{padding:12px}
+    .card-body h3{margin:6px 0 8px; font-size:18px; color:var(--orange)}
+    .muted{color:var(--muted); font-size:13px}
+    .btn{display:inline-block;background:var(--orange); color:white; padding:8px 12px;border-radius:8px; text-decoration:none; font-weight:700; cursor:pointer; border:0}
+    .small{padding:6px 8px; font-size:13px}
+
+    .recipe-page{display:grid; grid-template-columns: 1fr; gap:12px}
+    @media(min-width:900px){ .recipe-page{grid-template-columns: 340px 1fr} }
+
+    .recipe-page img{width:100%; border-radius:10px; object-fit:cover; border:1px solid var(--border)}
+    .ingredients, .steps{background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent); padding:12px; border-radius:8px; border:1px dashed var(--border)}
+    .meta{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px}
+    footer{padding:18px; text-align:center; margin-top:26px; font-size:13px; color:var(--muted); border-top:1px solid var(--border)}
+
+    /* modal */
+    .modal{
+      position:fixed; inset:0; display:flex; align-items:center; justify-content:center;
+      background:rgba(3,6,10,0.45); visibility:hidden; opacity:0; transition:all .18s;
+    }
+    .modal.open{visibility:visible; opacity:1}
+    .modal-card{background:var(--card); width:92%; max-width:820px; border-radius:12px; padding:14px; border:1px solid var(--border); box-shadow:0 18px 50px rgba(2,6,23,0.25)}
+    .close{background:transparent; border:0; font-weight:700; font-size:18px; cursor:pointer; color:var(--muted)}
+
+    /* small helpers */
+    .row{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+    .spacer{flex:1}
+    .chip{background:transparent; border:1px solid var(--border); padding:6px 8px; border-radius:8px; font-weight:600; cursor:pointer}
+    .hide{display:none}
+    code{background:rgba(0,0,0,0.04); padding:4px 6px; border-radius:6px; font-size:13px}
+  </style>
+</head>
+<body data-theme="light">
+  <header>
+    <div class="logo">
+      <img src="image/Copilot_20251212_102223.png" alt="logo">
+      <div>
+        <div class="title">World Taste Recipes</div>
+        <div class="muted" style="font-size:12px">Taste the world in one place — HND IT Project</div>
+      </div>
+    </div>
+
+    <nav id="mainNav">
+      <a data-page="home" class="active">Home</a>
+      <a data-page="vegetarian">Vegetarian</a>
+      <a data-page="nonveg">Non-Veg</a>
+      <a data-page="srilanka">Sri Lankan</a>
+      <a data-page="healthy">Healthy</a>
+      <a data-page="fast">Fast Food</a>
+      <a data-page="desserts">Desserts</a>
+      <a data-page="drinks">Drinks</a>
+      <a data-page="chatbot">Ask Recipes</a>
+    </nav>
+
+    <div class="controls">
+      <button class="chip small" id="themeToggle">Dark</button>
+    </div>
+  </header>
+
+  <main id="mainContent">
+    <!-- dynamic content -->
+  </main>
+
+  <footer>
+    © 2025 • Made with ❤️ • Built with vanilla JS
+  </footer>
+
+  <!-- modal for recipe details -->
+  <div id="modal" class="modal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px">
+        <strong id="modalTitle">Recipe</strong>
+        <div style="display:flex; gap:8px; align-items:center">
+          <button class="btn small" id="downloadBtn">Download</button>
+          <button class="close" id="modalClose">&times;</button>
+        </div>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+
+ const recipes = {
+    vegetarian: [
+      { id:"v01", name:"Vegetable Stir Fry", image:"image/636977607425696252QYiiUU.jpg", desc:"A colorful mix of vegetables quickly stir‑fried in a savory soy sauce", ingredients:["1 red bell pepper","1 green bell pepper","1 carrot","1 cup broccoli florets","2 cloves garlic","2 tbsp soy sauce","1 tbsp olive oil","Salt to taste"], steps:["Chop all vegetables.","Heat olive oil in a wok.","Add garlic and fry for 30 seconds.","Add vegetables and stir fry for 5 minutes.","Pour soy sauce and salt, toss and serve."] },
+       { id:"v02", name:"Spinach and Mushroom Quiche", image:"https://source.unsplash.com/800x600/?vegetable,quiche", desc:"A savory quiche loaded with spinach and mushrooms.", ingredients:["1 ready‑made pie crust","2 cups fresh spinach","1 cup sliced mushrooms","3 eggs","1 cup milk","1/2 cup grated cheddar","Salt","Pepper"], steps:["Preheat oven to 180 °C.","Line a quiche pan with the pie crust.","Sauté mushrooms and spinach until soft.","Whisk eggs, milk, cheese, salt and pepper.","Mix the vegetables into the egg mixture and pour into crust.","Bake for 30–35 minutes until set."] },
+      { id:"v03", name:"Chickpea Salad", image:"https://source.unsplash.com/800x600/?chickpea,salad", desc:"Protein‑packed chickpea salad with fresh herbs.", ingredients:["2 cups cooked chickpeas","1 cucumber","1 tomato","1/4 red onion","2 tbsp olive oil","1 tbsp lemon juice","1 tsp cumin","Salt","Pepper","Fresh parsley"], steps:["Dice cucumber, tomato and onion.","In a bowl, combine chickpeas and chopped veggies.","Whisk olive oil, lemon juice, cumin, salt, pepper.","Pour dressing over salad and mix.","Garnish with fresh parsley."] },
+      { id:"v04", name:"Eggplant Parmesan", image:"https://source.unsplash.com/800x600/?eggplant,parmesan", desc:"Baked slices of eggplant with tomato sauce and cheese.", ingredients:["2 medium eggplants","2 cups tomato sauce","1 cup mozzarella","1/2 cup parmesan","1 cup breadcrumbs","2 eggs","Olive oil","Salt","Pepper","Basil leaves"], steps:["Slice eggplants and salt them to remove moisture.","Dip slices into beaten eggs then breadcrumbs.","Fry or bake slices until golden.","Layer eggplant with tomato sauce and cheese in a baking dish.","Bake at 190 °C for 25 minutes.","Garnish with basil leaves before serving."] },
+      { id:"v05", name:"Vegetable Curry", image:"https://source.unsplash.com/800x600/?vegetable,curry", desc:"Creamy mixed vegetable curry with fragrant spices.", ingredients:["1 potato","1 carrot","1 cup peas","1 onion","2 tomatoes","2 cloves garlic","1 tbsp ginger","1 tsp turmeric","1 tsp cumin powder","1 tsp coriander powder","1 cup coconut milk","2 tbsp vegetable oil","Salt"], steps:["Peel and chop potato and carrot.","Dice onion, garlic and ginger.","Heat oil, sauté onion, garlic, ginger until fragrant.","Add tomatoes and cook until soft.","Add vegetables, turmeric, cumin, coriander and salt.","Pour coconut milk and simmer until vegetables are tender."] },
+      { id:"v06", name:"Lentil Soup", image:"https://source.unsplash.com/800x600/?lentil,soup", desc:"Warm and hearty red lentil soup.", ingredients:["1 cup red lentils","1 onion","2 carrots","2 cloves garlic","1 tsp cumin","1 tsp paprika","4 cups vegetable broth","2 tbsp olive oil","Salt","Pepper"], steps:["Rinse lentils.","Chop onion, carrots and garlic.","Heat oil in a pot, sauté onion and garlic.","Add carrots and cook a few minutes.","Add lentils, spices and broth.","Simmer for 20 minutes until lentils are soft.","Blend part of the soup for creaminess if desired."] },
+      { id:"v07", name:"Stuffed Bell Peppers", image:"https://source.unsplash.com/800x600/?stuffed,peppers", desc:"Bell peppers stuffed with rice, beans, and cheese.", ingredients:["4 bell peppers","1 cup cooked rice","1 cup black beans","1 tomato","1/2 onion","1 cup shredded cheese","1 tsp chili powder","Olive oil","Salt","Pepper"], steps:["Cut tops off bell peppers and remove seeds.","Dice tomato and onion.","Heat a pan with olive oil, sauté onion and tomato.","Add rice, beans, chili powder, salt and pepper.","Fill each pepper with the mixture.","Top with cheese.","Bake at 180 °C for 20 minutes until peppers are soft and cheese melted."] },
+      { id:"v08", name:"Tofu Scramble", image:"https://source.unsplash.com/800x600/?tofu,scramble", desc:"Fluffy tofu scramble flavored like scrambled eggs.", ingredients:["400 g firm tofu","1/2 onion","1 clove garlic","1/2 red bell pepper","1 tsp turmeric","2 tbsp nutritional yeast","Olive oil","Salt","Pepper","Chives"], steps:["Crumble the tofu with your hands.","Chop onion, garlic, bell pepper.","Heat oil in a skillet, sauté onion, garlic and pepper.","Add crumbled tofu.","Sprinkle turmeric, nutritional yeast, salt and pepper.","Cook for 5–7 minutes while stirring.","Garnish with chopped chives."] },
+      { id:"v09", name:"Caprese Salad", image:"https://source.unsplash.com/800x600/?caprese,salad", desc:"Fresh mozzarella, tomato and basil salad.", ingredients:["2 large tomatoes","200g fresh mozzarella","Fresh basil leaves","2 tbsp olive oil","1 tbsp balsamic vinegar","Salt","Pepper"], steps:["Slice tomatoes and mozzarella.","Arrange slices alternately on a plate.","Tuck basil leaves in between.","Drizzle olive oil and balsamic.","Season with salt and pepper."] },
+      { id:"v10", name:"Quinoa and Roasted Veggies", image:"https://source.unsplash.com/800x600/?quinoa,vegetables", desc:"Roasted seasonal vegetables with fluffy quinoa.", ingredients:["1 cup quinoa","2 cups water or vegetable broth","1 zucchini","1 red bell pepper","1 carrot","2 tbsp olive oil","Salt","Pepper","Mixed herbs"], steps:["Rinse quinoa and cook in water or broth.","Chop zucchini, bell pepper and carrot.","Toss vegetables in olive oil, salt, pepper and herbs.","Roast veggies at 200 °C for 20 minutes.","Fluff quinoa and mix with roasted vegetables."] },
+      { id:"v11", name:"Sweet Potato and Black Bean Tacos", image:"https://source.unsplash.com/800x600/?sweetpotato,beans", desc:"Vegetarian tacos with roasted sweet potato and black beans.", ingredients:["2 sweet potatoes","1 can black beans","8 small tortillas","1 avocado","1 lime","1 tsp cumin","Olive oil","Salt","Pepper"], steps:["Peel and cube sweet potatoes.","Toss sweet potatoes with olive oil, cumin, salt.","Roast at 200 °C for 25 minutes until soft.","Warm beans in a pan.","Assemble tacos: tortilla, sweet potato, beans, sliced avocado, squeeze lime."] },
+      { id:"v12", name:"Zucchini Noodles with Pesto", image:"https://source.unsplash.com/800x600/?zucchini,noodles", desc:"Light zucchini noodles tossed with fresh basil pesto.", ingredients:["3 medium zucchinis","2 cups fresh basil","1/2 cup pine nuts","2 cloves garlic","1/2 cup olive oil","1/4 cup parmesan","Salt","Pepper"], steps:["Use a spiralizer to make zucchini noodles.","In a blender, combine basil, pine nuts, garlic, parmesan and olive oil.","Blend into a smooth pesto.","Toss zucchini noodles with pesto.","Season with salt and pepper."] },
+      { id:"v13", name:"Vegetable Lasagna", image:"https://source.unsplash.com/800x600/?vegetable,lasagna", desc:"Layers of pasta, cheese and roasted vegetables.", ingredients:["9 lasagna sheets","1 zucchini","1 eggplant","1 red pepper","2 cups spinach","2 cups ricotta","2 cups tomato sauce","1 cup mozzarella","Olive oil","Salt","Pepper"], steps:["Slice and roast zucchini, eggplant and red pepper with olive oil.","Meanwhile, cook lasagna sheets.","Mix spinach with ricotta, salt and pepper.","Layer pasta, roasted veg, ricotta mixture and tomato sauce in a baking dish.","Repeat layers and top with mozzarella.","Bake at 180 °C for 30–35 minutes."] },
+      { id:"v14", name:"Minestrone Soup", image:"https://source.unsplash.com/800x600/?minestrone,soup", desc:"Classic Italian soup packed with vegetables and beans.", ingredients:["1 onion","2 carrots","2 celery stalks","2 garlic cloves","1 zucchini","1 can diced tomatoes","1 can cannellini beans","1 litre vegetable broth","1 cup small pasta","2 tbsp olive oil","Salt","Pepper","Basil"], steps:["Chop all vegetables.","Heat olive oil, sauté onion, garlic, carrots, celery.","Add zucchini, tomatoes, beans and broth.","Bring to boil, then simmer 10 minutes.","Add pasta and cook until al dente.","Season with salt, pepper and fresh basil."] },
+      { id:"v15", name:"Broccoli Cheddar Bake", image:"https://source.unsplash.com/800x600/?broccoli,cheddar", desc:"Creamy broccoli bake topped with melted cheddar.", ingredients:["3 cups broccoli florets","1 cup milk","2 tbsp butter","2 tbsp flour","1 cup shredded cheddar","Salt","Pepper","Bread crumbs"], steps:["Preheat oven to 190 °C.","Steam or blanch broccoli florets.","In a saucepan, melt butter, whisk in flour to make a roux.","Gradually whisk in milk until thickened.","Stir in half the cheese, salt, pepper.","Mix sauce with broccoli and pour into a baking dish.","Top with remaining cheese and breadcrumbs.","Bake for 15 minutes until golden and bubbly."] },
+      { id:"v16", name:"Bean and Corn Salad", image:"https://source.unsplash.com/800x600/?bean,corn,salad", desc:"A zesty salad with beans, corn and fresh vegetables.", ingredients:["1 can kidney beans","1 can corn kernels","1 red onion","1 red bell pepper","2 tbsp lime juice","3 tbsp olive oil","1 tsp paprika","Salt","Pepper","Cilantro"], steps:["Drain and rinse beans and corn.","Dice onion and bell pepper.","In a bowl, combine beans, corn, vegetables.","Whisk lime juice, olive oil, paprika, salt, pepper.","Pour dressing over salad and mix.","Garnish with chopped cilantro."] },
+      { id:"v17", name:"Ricotta Stuffed Mushrooms", image:"https://source.unsplash.com/800x600/?mushroom,stuffed", desc:"Button mushrooms filled with creamy ricotta mixture.", ingredients:["20 large button mushrooms","1 cup ricotta","1/4 cup parmesan","1 clove garlic","1 tbsp parsley","Olive oil","Salt","Pepper"], steps:["Preheat oven to 180 °C.","Clean mushrooms and remove stems.","In a bowl, mix ricotta, parmesan, minced garlic, parsley, salt, pepper.","Spoon mixture into mushroom caps.","Place on baking tray, drizzle olive oil.","Bake for 15–18 minutes until golden."] },
+      { id:"v18", name:"Vegetable Paella", image:"https://source.unsplash.com/800x600/?vegetable,paella", desc:"Spanish‑style rice dish with saffron and vegetables.", ingredients:["2 cups short‑grain rice","1 red bell pepper","1 green bell pepper","1 onion","2 cloves garlic","1 cup peas","1 tomato","4 cups vegetable broth","1 pinch saffron","Olive oil","Salt","Pepper"], steps:["Heat olive oil in a wide pan.","Sauté onion, garlic and peppers.","Add rice and stir to coat.","Pour in vegetable broth and saffron.","Stir in tomato and peas.","Simmer uncovered until rice is cooked and liquid is absorbed."] },
+      { id:"v19", name:"Vegetable Fajitas", image:"https://source.unsplash.com/800x600/?vegetable,fajitas", desc:"Sizzling vegetable fajitas with peppers and onions.", ingredients:["2 red bell peppers","2 green bell peppers","1 onion","2 tbsp fajita seasoning","2 tbsp olive oil","8 small tortillas","Sour cream","Salsa","Lime"], steps:["Slice bell peppers and onion.","Heat olive oil in a skillet.","Add vegetables and fajita seasoning, cook until crisp‑tender.","Warm tortillas separately.","Serve vegetables in tortillas with sour cream, salsa and lime."] },
+      { id:"v20", name:"Butternut Squash Risotto", image:"https://source.unsplash.com/800x600/?butternut,risotto", desc:"Creamy risotto made with roasted butternut squash.", ingredients:["1 butternut squash","1 onion","2 cloves garlic","1 ½ cup Arborio rice","4 cups vegetable broth","1/2 cup white wine","1/2 cup parmesan","2 tbsp butter","Olive oil","Salt","Pepper"], steps:["Peel and cube butternut squash.","Roast squash with olive oil, salt and pepper until soft.","Meanwhile, sauté onion and garlic in butter.","Add rice and cook for 1–2 minutes.","Pour white wine and stir until absorbed.","Add broth, one cup at a time, stirring frequently.","When rice is al dente, fold in roasted squash and parmesan."] },
+    ],
+    nonveg: [
+      { id:"n01", name:"Chicken Biryani", image:"image/ai-generated-popular-indian-non-vegetarian-food-free-photo.jpg", desc:"Aromatic basmati rice biryani with spiced chicken.", ingredients:["500 g chicken thighs","2 cups basmati rice","2 onions","2 tomatoes","3 cloves garlic","1 tbsp ginger","1 tsp garam masala","1 tsp turmeric","4 cups chicken broth","2 tbsp ghee","Salt","Saffron soaked in milk"], steps:["Marinate chicken with spices.","Fry onions until golden.","Add garlic, ginger, tomatoes and cook.","Add chicken and cook until done.","Parboil rice separately.","Layer rice and chicken in a pot.","Pour saffron milk on top.","Cover and cook on low heat until rice is done."] },
+      { id:"n02", name:"Grilled Salmon with Lemon Butter", image:"https://source.unsplash.com/800x600/?grilled,salmon", desc:"Tender grilled salmon fillets with lemon‑butter sauce.", ingredients:["4 salmon fillets","2 lemons","3 tbsp butter","2 cloves garlic","Olive oil","Salt","Pepper","Fresh dill"], steps:["Preheat grill or grill pan.","Season salmon with salt and pepper, drizzle olive oil.","Grill salmon skin‑side down for 5–6 minutes.","Flip and grill a further 2–3 minutes.","In a small pan, melt butter and add garlic.","Stir in lemon juice and chopped dill.","Spoon sauce over cooked salmon."] },
+      { id:"n03", name:"Beef Stir Fry", image:"https://source.unsplash.com/800x600/?beef,stirfry", desc:"Quick beef stir‑fry with vegetables and soy sauce.", ingredients:["400 g beef strips","1 red bell pepper","1 green bell pepper","1 onion","2 cloves garlic","2 tbsp soy sauce","1 tbsp oyster sauce","1 tbsp sesame oil","Salt","Pepper"], steps:["Slice all vegetables.","Heat sesame oil in wok.","Sauté garlic and onion.","Add beef and cook until browned.","Add bell peppers and stir‑fry.","Stir in soy sauce and oyster sauce.","Cook until everything is well coated."] },
+      { id:"n04", name:"Shrimp Scampi", image:"https://source.unsplash.com/800x600/?shrimp,scampi", desc:"Garlic shrimp cooked in butter and white wine.", ingredients:["500 g shrimp (peeled)","4 cloves garlic","1/2 cup white wine","3 tbsp butter","1 lemon","Parsley","Salt","Pepper"], steps:["Melt butter in a pan.","Add garlic and sauté for 1 min.","Add shrimp and cook until pink.","Pour in white wine and reduce for 2 mins.","Squeeze lemon juice and stir.","Garnish with chopped parsley."] },
+      { id:"n05", name:"Lamb Rogan Josh", image:"https://source.unsplash.com/800x600/?lamb,roganjosh", desc:"Spicy Kashmiri lamb curry.", ingredients:["500 g lamb chunks","2 onions","3 cloves garlic","1 tbsp ginger","2 tomatoes","1 tsp Kashmiri red chili","1 tsp garam masala","1 tsp turmeric","1 cup yogurt","3 tbsp vegetable oil","Salt"], steps:["Sauté onions, garlic and ginger until golden.","Add tomatoes and cook.","Add lamb and brown it.","Stir in spices and salt.","Mix in yogurt and simmer until lamb is tender."] },
+      { id:"n06", name:"Pork Fried Rice", image:"https://source.unsplash.com/800x600/?pork,friedrice", desc:"Fried rice with pork pieces and vegetables.", ingredients:["2 cups cooked rice","200 g pork loin","1 carrot","1 cup peas","2 eggs","2 cloves garlic","3 tbsp soy sauce","2 tbsp sesame oil","Salt","Pepper"], steps:["Dice pork and vegetables.","Heat sesame oil, fry garlic, pork until cooked.","Push to side, scramble eggs.","Add rice, vegetables, soy sauce, salt and pepper.","Stir-fry until well mixed and hot."] },
+      { id:"n07", name:"Chicken Caesar Salad", image:"https://source.unsplash.com/800x600/?chicken,caesar", desc:"Classic Caesar salad with grilled chicken.", ingredients:["2 chicken breasts","1 romaine lettuce","1/2 cup croutons","1/4 cup parmesan","2 cloves garlic","1 egg yolk","1/2 cup olive oil","1 tsp Dijon mustard","1 lemon","Salt","Pepper"], steps:["Grill seasoned chicken and slice.","Wash and chop lettuce.","Make dressing by whisking garlic, egg yolk, mustard, lemon juice, olive oil.","Toss lettuce with dressing, add chicken, croutons and parmesan."] },
+      { id:"n08", name:"Fish Tacos", image:"https://source.unsplash.com/800x600/?fish,tacos", desc:"Soft tacos with seasoned grilled fish and fresh salsa.", ingredients:["400 g white fish fillets","1 tsp chili powder","1 lime","8 small tortillas","1 cup cabbage","1 tomato","1/2 onion","2 tbsp sour cream","Olive oil","Salt","Pepper"], steps:["Season fish with chili, salt, pepper and lime juice.","Grill fish until cooked.","Warm tortillas.","Dice cabbage, tomato, onion to make salsa.","Assemble tacos: tortilla, fish, salsa, sour cream."] },
+      { id:"n09", name:"BBQ Ribs", image:"https://source.unsplash.com/800x600/?bbq,ribs", desc:"Tender pork ribs slathered in barbecue sauce.", ingredients:["1.5 kg pork ribs","1 cup BBQ sauce","2 tbsp brown sugar","1 tbsp paprika","1 tsp garlic powder","Salt","Pepper"], steps:["Preheat oven to 160 °C.","Rub ribs with salt, pepper, paprika, garlic powder.","Cover with foil and bake for 2.5 hours.","Remove foil, brush with BBQ sauce mixed with sugar.","Bake further 30 minutes until sticky and glazed."] },
+      { id:"n10", name:"Turkey Meatballs with Tomato Sauce", image:"https://source.unsplash.com/800x600/?turkey,meatballs", desc:"Lean turkey meatballs simmered in rich tomato sauce.", ingredients:["500 g ground turkey","1/2 cup breadcrumbs","1 egg","2 cloves garlic","1 tbsp parsley","Salt","Pepper","2 cups tomato sauce","Olive oil"], steps:["Mix turkey, breadcrumbs, egg, garlic, parsley, salt, pepper.","Form meatballs.","Heat oil in a pan, brown meatballs.","Add tomato sauce and simmer 15 minutes until cooked through."] },
+      { id:"n11", name:"Beef Tacos", image:"https://source.unsplash.com/800x600/?beef,tacos", desc:"Spiced beef tacos with fresh toppings.", ingredients:["400 g ground beef","1 onion","2 cloves garlic","1 tbsp taco seasoning","8 tortillas","Lettuce","Tomato","Cheese","Sour cream","Salt","Pepper"], steps:["Sauté onion and garlic.","Add ground beef and cook until browned.","Stir in taco seasoning and salt.","Warm tortillas.","Assemble beef, lettuce, tomato, cheese and sour cream into tacos."] },
+      { id:"n12", name:"Chicken Alfredo Pasta", image:"https://source.unsplash.com/800x600/?chicken,alfredo", desc:"Creamy Alfredo pasta with grilled chicken.", ingredients:["300 g fettuccine","2 chicken breasts","2 cups heavy cream","1/2 cup parmesan","2 cloves garlic","2 tbsp butter","Salt","Pepper","Parsley"], steps:["Cook pasta al dente.","Grill and slice chicken.","In a pan, melt butter and sauté garlic.","Add cream and simmer.","Stir in parmesan, salt and pepper.","Toss pasta and chicken in the sauce.","Garnish with parsley."] },
+      { id:"n13", name:"Prawn Curry", image:"https://source.unsplash.com/800x600/?prawn,curry", desc:"Spicy coconut-based prawn curry.", ingredients:["500 g prawns","1 onion","2 cloves garlic","1 tbsp ginger","2 tomatoes","1 tsp chili powder","1 tsp turmeric","1 cup coconut milk","2 tbsp vegetable oil","Salt"], steps:["Sauté onion, garlic, ginger.","Add tomatoes and cook until soft.","Add spices and salt.","Stir in prawns and cook until pink.","Pour coconut milk and simmer until sauce thickens."] },
+      { id:"n14", name:"Lamb Kebabs", image:"https://source.unsplash.com/800x600/?lamb,kebab", desc:"Juicy lamb kebabs with Mediterranean spices.", ingredients:["500 g minced lamb","1 onion","2 cloves garlic","1 tsp cumin","1 tsp coriander","1 tsp paprika","1 egg","Salt","Pepper","Skewers"], steps:["Mix lamb, onion, garlic, spices, egg, salt, pepper.","Form into kebabs on skewers.","Grill or pan‑fry until cooked through.","Serve with yogurt sauce or salad."] },
+      { id:"n15", name:"Turkey Sandwich", image:"https://source.unsplash.com/800x600/?turkey,sandwich", desc:"Healthy turkey sandwich with fresh veggies.", ingredients:["4 slices whole-grain bread","200 g sliced turkey breast","Lettuce","Tomato","Avocado","Mayonnaise","Salt","Pepper"], steps:["Toast the bread.","Spread mayonnaise on slices.","Layer turkey, lettuce, tomato, avocado.","Season with salt and pepper.","Close sandwich and cut in half."] },
+      { id:"n16", name:"Honey‑Garlic Chicken Wings", image:"https://source.unsplash.com/800x600/?chicken,wings", desc:"Sticky chicken wings glazed in honey garlic sauce.", ingredients:["1 kg chicken wings","4 cloves garlic","1/2 cup honey","2 tbsp soy sauce","1 tbsp apple cider vinegar","Salt","Pepper","Sesame seeds"], steps:["Preheat oven to 200 °C.","Season wings with salt and pepper.","Bake wings for 25 minutes.","In a small saucepan, cook garlic, honey, soy sauce and vinegar until thick.","Toss baked wings in sauce.","Sprinkle sesame seeds before serving."] },
+      { id:"n17", name:"Beef Stew", image:"https://source.unsplash.com/800x600/?beef,stew", desc:"Hearty beef stew with vegetables.", ingredients:["500 g beef chuck","2 carrots","2 potatoes","1 onion","2 celery stalks","2 cloves garlic","4 cups beef broth","2 tbsp tomato paste","Olive oil","Salt","Pepper","Thyme"], steps:["Cut beef into chunks, season.","Brown beef in olive oil.","Chop vegetables.","Add onion, garlic, carrots, celery, cook a few minutes.","Stir in tomato paste.","Add beef broth and thyme.","Simmer 1.5–2 hours until beef is tender."] },
+      { id:"n18", name:"Chicken Noodle Soup", image:"https://source.unsplash.com/800x600/?chicken,noodle,soup", desc:"Comforting soup with chicken, vegetables and noodles.", ingredients:["2 chicken breasts","1 onion","2 carrots","2 celery stalks","3 cloves garlic","1 litre chicken broth","150 g egg noodles","Olive oil","Salt","Pepper","Parsley"], steps:["Dice onion, carrots, celery, garlic.","Heat oil, sauté vegetables.","Add chicken breasts, broth.","Bring to boil, reduce heat and simmer until chicken is cooked.","Remove chicken, shred it.","Return chicken and add noodles.","Cook until noodles are done.","Season and garnish with parsley."] },
+      { id:"n19", name:"Pork Schnitzel", image:"https://source.unsplash.com/800x600/?pork,schnitzel", desc:"Breaded and fried pork cutlets.", ingredients:["4 pork cutlets","1 cup flour","2 eggs","1 cup breadcrumbs","Salt","Pepper","Vegetable oil","Lemon wedges"], steps:["Pound pork cutlets thin.","Season with salt and pepper.","Dredge in flour, dip in beaten eggs, coat in breadcrumbs.","Heat oil in a pan.","Fry cutlets until golden brown on both sides.","Drain on paper towel, serve with lemon wedges."] },
+      { id:"n20", name:"Seafood Paella", image:"https://source.unsplash.com/800x600/?seafood,paella", desc:"Spanish rice with mixed seafood and saffron.", ingredients:["2 cups short‑grain rice","200 g shrimp","200 g mussels","1 red pepper","1 onion","2 cloves garlic","4 cups fish broth","1 pinch saffron","Olive oil","Salt","Pepper"], steps:["Heat olive oil, sauté onion, garlic and pepper.","Add rice and stir.","Pour fish broth and saffron.","Add shrimp and mussels.","Simmer with lid until rice is cooked and seafood is done."] },
+    ],
+    srilanka: [
+      { id:"sl01", name:"String Hoppers (Idiyappam)", image:"image/R.jpeg", desc:"Steamed rice flour noodle cakes served with curry.", ingredients:["2 cups rice flour","1 cup boiling water","Salt","Oil for greasing","Coconut sambol or dhal curry"], steps:["Mix rice flour and salt.","Pour boiling water slowly and stir to make a soft dough.","Divide dough into portions.","Press through string hopper press onto greased idli plates.","Steam for 8–10 minutes.","Serve with coconut sambol or dhal curry."] },
+      { id:"sl02", name:"Pol Sambol", image:"https://source.unsplash.com/800x600/?polsambol,srilanka", desc:"Sri Lankan coconut relish with chili and lime.", ingredients:["2 cups fresh grated coconut","1 onion","2–3 red chillies","1/2 tsp Maldive fish flakes (optional)","1 lime","Salt"], steps:["Finely chop onion and chillies.","Mix with grated coconut.","Add lime juice and salt.","Optionally stir in Maldive fish flakes."] },
+      { id:"sl03", name:"Hoppers (Appa)", image:"https://source.unsplash.com/800x600/?hoppers,srilanka", desc:"Bowl-shaped rice pancakes which are soft in the middle and crispy around the edge.", ingredients:["2 cups raw rice","1 cup cooked rice","1 tsp yeast","1 tsp sugar","Salt","Water"], steps:["Soak raw rice for a few hours.","Blend raw and cooked rice with water to a smooth batter.","Stir in yeast, sugar and salt.","Ferment 8 hours.","Heat hopper pan and swirl batter to form a bowl shape.","Cook until edges are crisp and centre is soft."] },
+      { id:"sl04", name:"Kottu Roti", image:"https://source.unsplash.com/800x600/?kottu,roti", desc:"Chopped flatbread stir-fried with vegetables, eggs and/or meat.", ingredients:["4 Godhamba roti (flatbreads)","2 carrots","1 onion","2 green chillies","2 eggs","200 g chicken (optional)","2 tbsp soy sauce","2 tbsp oil","Salt","Pepper"], steps:["Chop roti into small pieces.","Dice vegetables and chicken if using.","Heat oil in a large pan.","Add onion, chillies, carrots, stir-fry.","Add chicken and cook through.","Push to side, scramble eggs.","Add chopped roti, soy sauce, salt and pepper.","Stir-fry everything together for a few minutes."] },
+      { id:"sl05", name:"Lamprais", image:"https://source.unsplash.com/800x600/?lamprais,srilanka", desc:"Baked rice and meat parcels in banana leaf.", ingredients:["2 cups rice","500 g mixed meat (chicken, beef)","1 onion","2 cloves garlic","1 tomato","1 tbsp curry powder","1 cup coconut milk","2 banana leaves","Salt","Pepper","Butter"], steps:["Cook rice with coconut milk.","Make a meat curry with meat, onions, garlic, tomato and spices.","Cut banana leaves to size and soften them.","Layer rice and curry on leaf, add a knob of butter.","Fold the banana leaf to form parcel.","Bake parcels in oven at 180 °C for 20 minutes."] },
+      { id:"sl06", name:"Pol Roti", image:"https://source.unsplash.com/800x600/?polroti,srilanka", desc:"Flat coconut roti, a traditional Sri Lankan bread.", ingredients:["2 cups wheat flour","1 cup grated coconut","1 onion","1 green chilli","1/2 tsp salt","Water"], steps:["Mix flour, coconut, chopped onion and chilli, salt.","Add water gradually to make a dough.","Divide into small balls and roll flat.","Cook roti on hot griddle on both sides until brown spots appear."] },
+      { id:"sl07", name:"Fish Ambul Thiyal", image:"https://source.unsplash.com/800x600/?ambul,thiyal", desc:"Sour fish curry of Sri Lanka with goraka.", ingredients:["500 g firm fish (tuna)","2 tsp goraka paste","1 onion","3 cloves garlic","1 tbsp black pepper","1 tbsp turmeric","2 tbsp oil","Salt"], steps:["Cut fish into cubes.","Heat oil, sauté onion and garlic.","Add goraka, turmeric, pepper, salt.","Add fish and coat with the spice mix.","Add water, simmer gently until fish is cooked and sauce is thick."] },
+      { id:"sl08", name:"Watalappam", image:"https://source.unsplash.com/800x600/?watalappam,srilanka", desc:"Sri Lankan coconut custard pudding with jaggery and spices.", ingredients:["1 cup jaggery","4 eggs","1 can coconut milk","1 tsp cardamom","1 tsp vanilla","A pinch of nutmeg"], steps:["Melt jaggery with a little water.","Strain to remove impurities.","Beat eggs, mix with jaggery syrup.","Add coconut milk, cardamom, vanilla and nutmeg.","Pour into a baking dish.","Steam for about 45 minutes until set."] },
+      { id:"sl09", name:"Polos Curry", image:"https://source.unsplash.com/800x600/?polos,curry", desc:"Young jackfruit curry in coconut gravy.", ingredients:["500 g young jackfruit (polos)","1 onion","2 cloves garlic","1 tbsp ginger","2 tomatoes","1 tsp turmeric","1 tsp cumin","1 cup thick coconut milk","2 tbsp oil","Salt"], steps:["Cut jackfruit into pieces.","Heat oil, sauté onion, garlic, ginger.","Add tomatoes and cook.","Add jackfruit, turmeric, cumin, salt.","Pour coconut milk and simmer until jackfruit is tender."] },
+      { id:"sl10", name:"Kiribath (Milk Rice)", image:"https://source.unsplash.com/800x600/?kiribath,srilanka", desc:"Creamy rice cooked in coconut milk, traditional Sri Lankan breakfast.", ingredients:["2 cups rice","2 cups coconut milk","Water","Salt"], steps:["Rinse rice.","Bring coconut milk and water to a boil.","Add rice and a pinch of salt.","Stir frequently to avoid sticking.","Cook on low heat until rice is very soft and creamy.","Press into a tray and cut into squares."] },
+      { id:"sl11", name:"Seeni Sambol", image:"https://source.unsplash.com/800x600/?seeni,sambol", desc:"Sweet and spicy onion relish.", ingredients:["4 large red onions","4 tbsp sugar","2 tbsp Maldive fish flakes (optional)","1 tbsp tamarind paste","Salt","Oil"], steps:["Slice onions thinly.","Heat oil, sauté onions until soft.","Add sugar and tamarind paste.","Continue to cook until onions caramelize.","Stir in Maldive fish flakes if using."] },
+      { id:"sl12", name:"Kiri Hodi (Coconut Gravy)", image:"https://source.unsplash.com/800x600/?kiri,hodi", desc:"Mild coconut gravy used as accompaniment in Sri Lanka.", ingredients:["1 can coconut milk","1 onion","2 green chillies","1 tsp turmeric","1 tsp mustard seeds","1 sprig curry leaves","Oil","Salt"], steps:["Heat oil, add mustard seeds, curry leaves, onions and chillies.","Sauté until onions are soft.","Stir in turmeric and salt.","Add coconut milk and simmer gently for 5 minutes."] },
+      { id:"sl13", name:"Pol Pani (Coconut Sweet)", image:"https://source.unsplash.com/800x600/?polpani,srilanka", desc:"Sri Lankan sweet made from jaggery and coconut.", ingredients:["2 cups grated coconut","1 cup jaggery","1/2 cup water","1 tsp cardamom"], steps:["Melt jaggery in water.","Strain to remove impurities.","Add grated coconut and cardamom to jaggery syrup.","Cook, stirring constantly until mixture is sticky.","Shape small balls or lumps and cool."] },
+      { id:"sl14", name:"Deviled Chicken", image:"https://source.unsplash.com/800x600/?deviled,chicken", desc:"Spicy Sri Lankan-style deviled chicken.", ingredients:["500 g chicken pieces","1 onion","2 cloves garlic","1 green chilli","2 tbsp tomato ketchup","1 tbsp soy sauce","1 tbsp red chilli sauce","1 tbsp sugar","Salt","Pepper","Oil"], steps:["Heat oil, sauté onion, garlic, chilli.","Add chicken and brown.","Stir in ketchup, soy sauce, chilli sauce, sugar, salt and pepper.","Cook until chicken is coated and sauce thickens."] },
+      { id:"sl15", name:"Sweet Mango Curry", image:"https://source.unsplash.com/800x600/?mango,curry", desc:"Sri Lankan mango curry with sweet and spicy notes.", ingredients:["2 ripe mangoes","1 onion","2 tbsp sugar","1 tsp mustard seeds","1 sprig curry leaves","1 tsp turmeric","1 cup coconut milk","Oil","Salt"], steps:["Heat oil, add mustard seeds, curry leaves and onion.","Sauté until soft.","Add peeled mango cubes, sugar, turmeric and salt.","Pour coconut milk and simmer gently until mango is tender."] },
+      { id:"sl16", name:"Fish Cutlets", image:"https://source.unsplash.com/800x600/?fish,cutlets", desc:"Crispy Sri Lankan fish cutlets made with mashed potato and tuna.", ingredients:["2 cups mashed potatoes","1 can tuna","1 onion","2 cloves garlic","1 green chilli","1 tsp curry powder","Breadcrumbs","2 eggs","Oil","Salt","Pepper"], steps:["Mix mashed potato, tuna, chopped onion, garlic, chilli and curry powder.","Shape into small balls.","Dip into beaten eggs then roll in breadcrumbs.","Deep fry until golden brown."] },
+      { id:"sl17", name:"Gotu Kola Sambol", image:"https://source.unsplash.com/800x600/?gotukola,sambol", desc:"Fresh herb salad made with gotu kola leaves.", ingredients:["2 cups gotu kola leaves","1 small onion","1 tomato","1 green chilli","1 tbsp lime juice","Salt","Coconut (optional)"], steps:["Chop gotu kola finely.","Dice onion, tomato and chilli.","Mix all in a bowl.","Add lime juice and salt.","Optionally stir in a little grated coconut."] },
+      { id:"sl18", name:"Egg Curry Sri Lankan Style", image:"https://source.unsplash.com/800x600/?egg,curry", desc:"Hard‑boiled eggs in a spicy coconut gravy.", ingredients:["6 eggs","1 onion","2 cloves garlic","1 tbsp ginger","2 tomatoes","1 tsp turmeric","1 tsp curry powder","1 cup coconut milk","Oil","Salt"], steps:["Boil eggs, peel and set aside.","Sauté onion, garlic, ginger.","Add tomatoes, turmeric and curry powder.","Add coconut milk and simmer.","Add eggs and gently simmer to coat."] },
+      { id:"sl19", name:"Pol Thel Dala", image:"https://source.unsplash.com/800x600/?coconut,wheat", desc:"Flat pancakes made from wheat flour and grated coconut.", ingredients:["2 cups wheat flour","1 cup grated coconut","1/2 cup water","Salt","Sugar (optional)"], steps:["Mix flour, coconut, salt and optional sugar.","Add water little by little until batter is smooth.","Heat a griddle and pour batter to make thin pancakes.","Cook until golden on both sides."] },
+      { id:"sl20", name:"Kiribath Cutlets", image:"https://source.unsplash.com/800x600/?kiribath,cutlets", desc:"Fried cutlets made from leftover milk rice.", ingredients:["2 cups cooked kiribath (milk rice)","1 onion","2 cloves garlic","1 green chilli","1 egg","Breadcrumbs","Oil","Salt","Pepper"], steps:["Mash the kiribath.","Add finely chopped onion, garlic, chilli, salt and pepper.","Form into patties, dip into beaten egg and roll in breadcrumbs.","Fry in hot oil until golden brown."] },
+    ],
+    healthy: [
+      { id:"h01", name:"Quinoa Salad with Avocado", image:"image/different-types-of-food-on-rustic-wooden-table-861188910-5bd1d6f846e0fb00519d99f9.jpg", desc:"Light salad with quinoa, avocado, cherry tomatoes and greens.", ingredients:["1 cup cooked quinoa","1 avocado","1 cup cherry tomatoes","1 cucumber","2 tbsp olive oil","1 tbsp lemon juice","Salt","Pepper","Fresh basil"], steps:["Cook quinoa and let cool.","Dice avocado, tomatoes and cucumber.","Mix olive oil, lemon juice, salt and pepper to make a dressing.","Combine quinoa and vegetables.","Pour over dressing and garnish with basil."] },
+      { id:"h02", name:"Grilled Chicken and Veggie Skewers", image:"https://source.unsplash.com/800x600/?chicken,skewers", desc:"Lean grilled chicken skewers with bell peppers and zucchini.", ingredients:["300 g chicken breast","1 red bell pepper","1 yellow bell pepper","1 zucchini","2 tbsp olive oil","1 tsp paprika","1 tsp garlic powder","Salt","Pepper","Wooden skewers"], steps:["Cut chicken and vegetables into bite‑sized pieces.","Mix olive oil, paprika, garlic powder, salt and pepper.","Marinate chicken and vegetables.","Thread onto skewers alternately.","Grill skewers for 10–12 minutes, turning until cooked through."] },
+      { id:"h03", name:"Overnight Oats with Berries", image:"https://source.unsplash.com/800x600/?oats,berries", desc:"Healthy overnight oats topped with mixed berries.", ingredients:["1 cup rolled oats","1 cup almond milk","1 tbsp chia seeds","1 tbsp honey","1 cup mixed berries","1 tsp vanilla extract"], steps:["In a jar, combine oats, almond milk, chia seeds, honey, vanilla.","Stir well and refrigerate overnight.","In the morning, top with mixed berries before serving."] },
+      { id:"h04", name:"Baked Salmon with Asparagus", image:"https://source.unsplash.com/800x600/?salmon,asparagus", desc:"Oven-baked salmon fillets with asparagus and lemon.", ingredients:["4 salmon fillets","1 bunch asparagus","2 tbsp olive oil","2 cloves garlic","2 lemons","Salt","Pepper"], steps:["Preheat oven to 200 °C.","Trim asparagus.","Place salmon and asparagus on a baking tray.","Drizzle olive oil, garlic, salt and pepper.","Slice one lemon and place over salmon.","Bake for 12–15 minutes.","Squeeze second lemon just before serving."] },
+      { id:"h05", name:"Sweet Potato and Chickpea Buddha Bowl", image:"https://source.unsplash.com/800x600/?sweetpotato,chickpea", desc:"Nourishing bowl of roasted sweet potato, chickpeas, greens and tahini dressing.", ingredients:["2 sweet potatoes","1 can chickpeas","2 cups mixed salad greens","2 tbsp olive oil","1 tsp paprika","Salt","Pepper","2 tbsp tahini","1 tbsp lemon juice","Water"], steps:["Cube sweet potatoes and toss with oil, paprika, salt.","Roast in oven at 200 °C for 25 minutes.","Rinse and drain chickpeas.","Mix tahini, lemon juice and water for dressing.","Assemble bowl: greens, roasted sweet potato, chickpeas.","Drizzle with tahini dressing."] },
+      { id:"h06", name:"Green Smoothie", image:"https://source.unsplash.com/800x600/?green,smoothie", desc:"Healthy and refreshing green smoothie with spinach and banana.", ingredients:["2 cups fresh spinach","1 banana","1 cup almond milk","1 tbsp chia seeds","1 tsp honey"], steps:["Add spinach, banana, almond milk and chia seeds to a blender.","Blend until smooth.","Sweeten with honey to taste.","Serve immediately."] },
+      { id:"h07", name:"Turkey and Avocado Wrap", image:"https://source.unsplash.com/800x600/?turkey,wrap", desc:"Whole grain wrap filled with turkey, avocado and greens.", ingredients:["2 whole grain wraps","200 g sliced turkey breast","1 avocado","1 tomato","1 cup spinach","1 tbsp Greek yogurt","Salt","Pepper"], steps:["Mash avocado and mix with Greek yogurt, salt and pepper.","Spread mixture over wraps.","Layer turkey, tomato slices and spinach.","Roll tightly and cut in half."] },
+      { id:"h08", name:"Zucchini and Carrot Fritters", image:"https://source.unsplash.com/800x600/?zucchini,fritters", desc:"Light vegetable fritters made with grated zucchini and carrot.", ingredients:["2 zucchinis","2 carrots","1/2 onion","2 eggs","1/2 cup whole wheat flour","Salt","Pepper","Olive oil"], steps:["Grate zucchini, carrot and onion.","Squeeze excess water from zucchini.","Mix with eggs, flour, salt and pepper.","Heat olive oil in a skillet.","Spoon mixture to form fritters.","Cook on each side until golden."] },
+      { id:"h09", name:"Quinoa and Black Bean Chili", image:"https://source.unsplash.com/800x600/?quinoa,chili", desc:"Protein-rich chili with quinoa and black beans.", ingredients:["1 cup quinoa","1 can black beans","1 onion","2 cloves garlic","1 bell pepper","1 can diced tomatoes","1 tbsp chili powder","1 tsp cumin","2 cups vegetable broth","Olive oil","Salt","Pepper"], steps:["Rinse quinoa.","Heat oil, sauté onion, garlic and bell pepper.","Add quinoa, beans, tomatoes, spices and broth.","Bring to boil and simmer until quinoa is cooked and chili thickens."] },
+      { id:"h10", name:"Grilled Turkey Burgers", image:"https://source.unsplash.com/800x600/?turkey,burger", desc:"Lean turkey burgers served on whole grain buns.", ingredients:["500 g ground turkey","1 small onion","2 cloves garlic","1 egg","1/2 cup breadcrumbs","Salt","Pepper","Whole grain buns","Lettuce","Tomato"], steps:["Mix turkey, onion, garlic, egg, breadcrumbs, salt, pepper.","Form into burger patties.","Grill patties until fully cooked.","Toast buns lightly.","Assemble burgers with lettuce and tomato."] },
+      { id:"h11", name:"Cauliflower Fried Rice", image:"https://source.unsplash.com/800x600/?cauliflower,ric e", desc:"Low-carb fried rice made from riced cauliflower.", ingredients:["1 medium cauliflower","1 carrot","1/2 cup peas","2 eggs","2 tbsp soy sauce","1 tbsp sesame oil","2 cloves garlic","Salt","Pepper"], steps:["Grate or pulse cauliflower into rice-size pieces.","Heat sesame oil in a pan.","Sauté garlic, carrot and peas.","Push veggies to side, scramble eggs.","Add cauliflower rice, soy sauce, salt and pepper.","Stir-fry until tender."] },
+      { id:"h12", name:"Overnight Chia Pudding", image:"https://source.unsplash.com/800x600/?chia,pudding", desc:"Healthy chia seed pudding with almond milk and fruit.", ingredients:["3 tbsp chia seeds","1 cup almond milk","1 tbsp maple syrup","1 tsp vanilla extract","Mixed berries or banana"], steps:["Mix chia seeds, almond milk, maple syrup, vanilla in a jar.","Stir well and refrigerate overnight.","In the morning, stir again and top with fruit."] },
+      { id:"h13", name:"Baked Cod with Herbs", image:"https://source.unsplash.com/800x600/?cod,herbs", desc:"Delicate cod fillets baked with lemon and fresh herbs.", ingredients:["4 cod fillets","2 lemons","2 tbsp olive oil","1 tsp thyme","1 tsp parsley","Salt","Pepper"], steps:["Preheat oven to 200 °C.","Place cod in a baking dish.","Drizzle olive oil, squeeze lemon juice.","Sprinkle thyme, parsley, salt and pepper.","Bake for 12–15 minutes until fish flakes easily."] },
+      { id:"h14", name:"Veggie‑Packed Omelette", image:"https://source.unsplash.com/800x600/?omelette,vegetable", desc:"Fluffy omelette loaded with vegetables.", ingredients:["3 eggs","1/2 red bell pepper","1/2 green bell pepper","1 small onion","1 tomato","2 tbsp milk","Salt","Pepper","Olive oil"], steps:["Beat eggs with milk, salt and pepper.","Dice vegetables.","Heat oil in a pan, sauté vegetables.","Pour egg mixture over vegetables.","Cook until set and fold the omelette."] },
+      { id:"h15", name:"Roasted Brussels Sprouts", image:"https://source.unsplash.com/800x600/?brussel,sprouts", desc:"Crispy roasted Brussels sprouts with garlic.", ingredients:["500 g Brussels sprouts","2 tbsp olive oil","3 cloves garlic","Salt","Pepper","1 tbsp lemon juice"], steps:["Preheat oven to 200 °C.","Trim and halve Brussels sprouts.","Toss with olive oil, minced garlic, salt and pepper.","Roast for 20–25 minutes until crisp.","Drizzle with lemon juice before serving."] },
+      { id:"h16", name:"Salmon and Quinoa Patties", image:"https://source.unsplash.com/800x600/?salmon,patty", desc:"Healthy patties made from salmon and quinoa.", ingredients:["1 can salmon","1 cup cooked quinoa","1 egg","1/4 cup breadcrumbs","1 small onion","Salt","Pepper","Olive oil"], steps:["Flake salmon and mix with quinoa, egg, breadcrumbs, chopped onion, salt and pepper.","Form into patties.","Heat olive oil in a pan.","Fry patties until golden on both sides."] },
+      { id:"h17", name:"Beetroot Hummus", image:"https://source.unsplash.com/800x600/?beetroot,hummus", desc:"Vibrant hummus made with beetroot instead of chickpeas.", ingredients:["1 medium beetroot","1 can chickpeas","2 cloves garlic","3 tbsp tahini","Juice of 1 lemon","Salt","Olive oil"], steps:["Roast or boil beetroot until tender.","Blend beetroot, chickpeas, garlic, tahini, lemon juice and salt.","Drizzle olive oil while blending till smooth.","Serve with pita or veggie sticks."] },
+      { id:"h18", name:"Stuffed Portobello Mushrooms", image:"https://source.unsplash.com/800x600/?portobello,mushroom", desc:"Large mushrooms stuffed with spinach and quinoa.", ingredients:["4 large portobello mushrooms","1 cup cooked quinoa","1 cup spinach","1/2 onion","2 cloves garlic","1/4 cup feta cheese","Olive oil","Salt","Pepper"], steps:["Preheat oven to 180 °C.","Remove mushroom stems and brush caps with oil.","Sauté onion, garlic and spinach.","Mix with quinoa and feta, salt and pepper.","Fill mushroom caps with the mixture.","Bake for 15 minutes until mushrooms are tender."] },
+      { id:"h19", name:"Lentil and Tomato Stew", image:"https://source.unsplash.com/800x600/?lentil,stew", desc:"Hearty lentil stew with tomatoes and herbs.", ingredients:["1 cup green lentils","1 onion","2 carrots","2 celery stalks","2 cloves garlic","1 can diced tomatoes","4 cups vegetable broth","1 tsp thyme","Olive oil","Salt","Pepper"], steps:["Rinse lentils.","Sauté onion, garlic, carrots and celery in oil.","Add lentils, tomatoes, broth and thyme.","Bring to boil, reduce heat and simmer until lentils are soft.","Season with salt and pepper."] },
+      { id:"h20", name:"Fruit and Yogurt Parfait", image:"https://source.unsplash.com/800x600/?yogurt,parfait", desc:"Layered parfait with yogurt, granola and fresh fruit.", ingredients:["2 cups Greek yogurt","1 cup granola","1 cup mixed berries","1 tbsp honey"], steps:["Spoon a layer of yogurt into serving glasses.","Add a layer of granola.","Top with berries and a drizzle of honey.","Repeat layers if space remains."] },
+    ],
+    fast: [
+      { id:"f01", name:"Cheeseburger", image:"image/fast-food-on-the-table-generative-ai-photo.jpg", desc:"Classic cheeseburger with beef patty, cheese and lettuce.", ingredients:["500 g ground beef","4 burger buns","4 slices cheddar cheese","Lettuce","Tomato","Onion","Ketchup","Mustard","Salt","Pepper","Oil"], steps:["Season the beef and form into patties.","Heat oil in a pan and cook patties to desired doneness.","Toast buns lightly.","Assemble burgers with patties, cheese, lettuce, tomato, onion, ketchup and mustard."] },
+      { id:"f02", name:"Chicken Nuggets", image:"https://source.unsplash.com/800x600/?chicken,nuggets", desc:"Crispy golden chicken nuggets.", ingredients:["500 g chicken breast","1 cup flour","1 cup breadcrumbs","2 eggs","Salt","Pepper","Oil for frying"], steps:["Cut chicken into bite-sized pieces.","Season flour with salt and pepper.","Dredge chicken in flour, dip in beaten eggs, coat with breadcrumbs.","Heat oil in a pan.","Fry nuggets until golden brown and cooked through."] },
+      { id:"f03", name:"French Fries", image:"https://source.unsplash.com/800x600/?frenchfries,fastfood", desc:"Crispy homemade french fries.", ingredients:["4 large potatoes","Oil for frying","Salt"], steps:["Peel and cut potatoes into strips.","Rinse in cold water and pat dry.","Heat oil in a deep fryer or large pot.","Fry potatoes in batches until golden and crispy.","Drain on paper towels and season with salt."] },
+      { id:"f04", name:"Pizza Margherita", image:"https://source.unsplash.com/800x600/?pizza,margherita", desc:"Simple pizza with tomato, mozzarella and basil.", ingredients:["1 pizza dough","1 cup tomato sauce","200 g fresh mozzarella","Fresh basil leaves","Olive oil","Salt"], steps:["Preheat oven to 250 °C (or highest).","Roll out pizza dough.","Spread tomato sauce.","Top with mozzarella and basil.","Drizzle olive oil and add a pinch of salt.","Bake until crust is golden and cheese is bubbly."] },
+      { id:"f05", name:"Hot Dog", image:"https://source.unsplash.com/800x600/?hotdog,fastfood", desc:"Classic grilled hot dog in a soft bun.", ingredients:["4 hot dog sausages","4 hot dog buns","1 onion","Ketchup","Mustard","Pickles"], steps:["Grill or boil sausages until cooked.","Toast buns lightly.","Dice onion.","Assemble hot dogs: sausage in bun, top with onion, ketchup, mustard, pickles."] },
+      { id:"f06", name:"Fish and Chips", image:"https://source.unsplash.com/800x600/?fish,chips", desc:"Battered fish fillets with thick-cut fries.", ingredients:["4 white fish fillets","1 cup flour","1 cup beer or sparkling water","4 large potatoes","Oil for frying","Salt","Pepper"], steps:["Cut potatoes into thick chips.","Parboil or soak to remove starch.","Make batter by mixing flour with beer or water, salt and pepper.","Heat oil.","Dip fish in batter and fry until golden.","Fry chips until crisp.","Serve fish and chips together."] },
+      { id:"f07", name:"Chicken Wrap", image:"https://source.unsplash.com/800x600/?chicken,wrap,fastfood", desc:"Grilled chicken wrapped with salad and sauce.", ingredients:["2 large tortillas","2 chicken breasts","Lettuce","Tomato","1/2 red onion","1/2 cup Greek yogurt","1 tbsp mayonnaise","1 tsp garlic powder","Salt","Pepper","Olive oil"], steps:["Season chicken, grill and slice.","Mix yogurt, mayo, garlic powder as sauce.","Warm tortillas.","Layer lettuce, tomato, onion, chicken and sauce.","Wrap and serve."] },
+      { id:"f08", name:"Mozzarella Sticks", image:"https://source.unsplash.com/800x600/?mozzarella,sticks", desc:"Breaded and fried cheese sticks.", ingredients:["200 g mozzarella cheese","1 cup flour","2 eggs","1 cup breadcrumbs","Oil for frying","Salt"], steps:["Cut mozzarella into sticks.","Season flour with salt.","Dredge each stick in flour, egg, breadcrumbs.","Freeze for 30 minutes to firm up.","Heat oil and fry until golden.","Drain on paper towel."] },
+      { id:"f09", name:"Quesadilla", image:"https://source.unsplash.com/800x600/?quesadilla,fastfood", desc:"Tortilla filled with cheese, chicken and veggies.", ingredients:["2 large flour tortillas","200 g cooked chicken","1 cup shredded cheese","1/2 red pepper","1/2 onion","Olive oil","Salt","Pepper"], steps:["Dice pepper and onion.","Heat oil, sauté pepper and onion.","Add chicken and cook briefly.","Place one tortilla in a pan, add cheese, chicken mixture, more cheese.","Top with second tortilla.","Cook on low heat until golden on both sides and cheese is melted."] },
+      { id:"f10", name:"Onion Rings", image:"https://source.unsplash.com/800x600/?onion,rings", desc:"Crunchy battered onion rings.", ingredients:["2 large onions","1 cup flour","1 cup milk","1 cup breadcrumbs","2 eggs","Oil for frying","Salt","Pepper"], steps:["Slice onions into rings.","Separate the rings.","Make batter with flour, milk, eggs, salt, pepper.","Coat onion rings in batter then breadcrumbs.","Heat oil and fry until golden.","Drain and serve."] },
+      { id:"f11", name:"Chicken Tenders", image:"https://source.unsplash.com/800x600/?chicken,tenders", desc:"Breaded strips of chicken breast.", ingredients:["500 g chicken breast","1 cup flour","2 eggs","1 cup panko breadcrumbs","Salt","Pepper","Oil for frying"], steps:["Cut chicken into strips.","Season flour.","Dredge chicken in flour, eggs, breadcrumbs.","Heat oil.","Fry chicken until golden and cooked through."] },
+      { id:"f12", name:"Pepperoni Pizza Slice", image:"https://source.unsplash.com/800x600/?pepperoni,pizza", desc:"Single pepperoni pizza slice with melted cheese.", ingredients:["1 pizza dough","1/2 cup tomato sauce","100 g mozzarella","50 g pepperoni slices","Olive oil","Salt","Oregano"], steps:["Preheat oven to highest temp.","Roll out dough.","Spread sauce, add cheese and pepperoni.","Drizzle olive oil, sprinkle oregano and salt.","Bake until crust is crisp and cheese bubbles."] },
+      { id:"f13", name:"Garlic Bread", image:"https://source.unsplash.com/800x600/?garlic,bread", desc:"Crusty bread smothered in garlic butter.", ingredients:["1 baguette","4 tbsp butter","3 cloves garlic","2 tbsp parsley","Salt"], steps:["Preheat oven to 180 °C.","Mince garlic and chop parsley.","Mix butter, garlic, parsley, salt.","Slice baguette lengthwise.","Spread garlic butter.","Bake for 10 minutes until golden."] },
+      { id:"f14", name:"Loaded Fries", image:"https://source.unsplash.com/800x600/?loaded,fries", desc:"French fries loaded with cheese, bacon and jalapeños.", ingredients:["500 g fries (frozen or homemade)","100 g shredded cheddar","50 g cooked bacon bits","2 jalapeños","Sour cream","Salt"], steps:["Cook fries until crispy.","Place fries on a baking tray.","Top with cheese, bacon bits, jalapeño slices.","Bake until cheese is melted.","Serve with a dollop of sour cream."] },
+      { id:"f15", name:"Breakfast Burrito", image:"https://source.unsplash.com/800x600/?breakfast,burrito", desc:"Tortilla stuffed with eggs, sausage, cheese and veggies.", ingredients:["2 large tortillas","4 eggs","100 g breakfast sausage","1/2 onion","1/2 red pepper","1/2 cup cheese","Salt","Pepper","Olive oil"], steps:["Cook sausage in a pan.","Dice onion and pepper, sauté.","Scramble eggs with salt and pepper.","Warm tortillas.","Layer sausage, veggies, eggs and cheese.","Fold burrito and serve."] },
+      { id:"f16", name:"Buffalo Wings", image:"https://source.unsplash.com/800x600/?buffalo,wings", desc:"Spicy buffalo-style chicken wings.", ingredients:["1 kg chicken wings","1/2 cup hot sauce","1/4 cup butter","1 tbsp vinegar","Salt","Pepper"], steps:["Preheat oven to 200 °C.","Season wings with salt and pepper.","Bake until crispy.","In a saucepan, melt butter and mix with hot sauce and vinegar.","Toss wings in sauce until coated."] },
+      { id:"f17", name:"Mac and Cheese", image:"https://source.unsplash.com/800x600/?mac,cheese", desc:"Creamy macaroni and cheese.", ingredients:["2 cups macaroni","2 cups milk","2 tbsp butter","2 tbsp flour","2 cups shredded cheddar","Salt","Pepper","Breadcrumbs (optional)"], steps:["Cook macaroni al dente.","In a saucepan, melt butter, whisk in flour.","Gradually add milk to make a thick sauce.","Stir in cheddar until melted.","Mix macaroni and cheese sauce.","Optional: top with breadcrumbs and bake until golden."] },
+      { id:"f18", name:"Tuna Melt Sandwich", image:"https://source.unsplash.com/800x600/?tuna,melt", desc:"Toasted sandwich with tuna and melted cheese.", ingredients:["2 slices bread","1 can tuna","2 tbsp mayonnaise","1 celery stalk","1/2 onion","4 slices cheddar","Salt","Pepper","Butter"], steps:["Mix tuna, mayonnaise, finely chopped celery and onion, salt and pepper.","Butter bread slices.","Place tuna mix on bread, top with cheese.","Grill sandwiches in a pan until cheese melts."] },
+      { id:"f19", name:"Breakfast Pancakes", image:"https://source.unsplash.com/800x600/?pancakes,fastfood", desc:"Fluffy pancakes with syrup.", ingredients:["2 cups flour","2 eggs","1 ½ cups milk","2 tbsp sugar","1 tbsp baking powder","Butter","Maple syrup","Salt"], steps:["Mix flour, sugar, baking powder, salt.","Whisk in eggs and milk.","Heat a griddle with butter.","Pour batter to make pancakes.","Cook until bubbles form, flip and cook other side.","Serve with butter and maple syrup."] },
+      { id:"f20", name:"Sausage Roll", image:"https://source.unsplash.com/800x600/?sausage,roll", desc:"Puff pastry roll stuffed with seasoned sausage meat.", ingredients:["500 g sausage meat","1 sheet puff pastry","1 egg","1 onion","Salt","Pepper","Oil"], steps:["Preheat oven to 200 °C.","Sauté onion until soft.","Mix sausage meat with cooked onion, salt and pepper.","Roll out puff pastry, place sausage mixture, roll and seal.","Brush with beaten egg.","Bake until pastry is golden and sausage is cooked."] },
+    ],
+    desserts: [
+      { id:"d01", name:"Chocolate Brownies", image:"image/pexels-quang-nguyen-vinh-222549-2144112.jpg", desc:"Rich and fudgy chocolate brownies.", ingredients:["200 g dark chocolate","150 g butter","200 g sugar","3 eggs","100 g flour","1 tsp vanilla extract","Pinch of salt"], steps:["Preheat oven to 180 °C.","Melt chocolate and butter together.","Stir in sugar.","Beat in eggs one by one.","Fold in flour, vanilla and salt.","Pour into a baking tray.","Bake for 20–25 minutes until set."] },
+      { id:"d02", name:"Vanilla Cupcakes", image:"https://source.unsplash.com/800x600/?vanilla,cupcake", desc:"Light vanilla cupcakes with buttercream.", ingredients:["200 g flour","200 g sugar","200 g butter","4 eggs","2 tsp vanilla extract","1 tsp baking powder","Pinch of salt"], steps:["Preheat oven to 175 °C.","Cream butter and sugar.","Beat in eggs and vanilla.","Fold in flour, baking powder, salt.","Spoon batter into cupcake liners.","Bake 18–20 minutes until golden."] },
+      { id:"d03", name:"Tiramisu", image:"https://source.unsplash.com/800x600/?tiramisu,dessert", desc:"Classic Italian dessert layered with mascarpone and coffee‑soaked ladyfingers.", ingredients:["200 g ladyfingers","250 g mascarpone","3 eggs","100 g sugar","1 cup strong coffee","2 tbsp cocoa powder"], steps:["Whisk egg yolks and sugar until pale.","Fold in mascarpone.","Beat egg whites until stiff and fold in.","Dip ladyfingers in coffee.","Layer soaked ladyfingers and cream.","Dust top with cocoa powder.","Chill for at least 4 hours."] },
+      { id:"d04", name:"Cheesecake", image:"https://source.unsplash.com/800x600/?cheesecake,dessert", desc:"Creamy baked cheesecake with a biscuit base.", ingredients:["200 g digestive biscuits","100 g butter","500 g cream cheese","200 g sugar","3 eggs","1 tsp vanilla extract","Zest of 1 lemon"], steps:["Preheat oven to 160 °C.","Crush biscuits and mix with melted butter.","Press into the base of a springform tin.","Beat cream cheese and sugar until smooth.","Add eggs, vanilla and lemon zest.","Pour over biscuit base.","Bake for 45–50 minutes until just set."] },
+      { id:"d05", name:"Apple Pie", image:"https://source.unsplash.com/800x600/?apple,pie", desc:"Traditional apple pie with flaky crust.", ingredients:["2 pie crusts (top and bottom)","6 apples","100 g sugar","1 tsp cinnamon","1 tbsp lemon juice","2 tbsp butter","1 tbsp flour"], steps:["Preheat oven to 190 °C.","Peel, core and slice apples.","Toss apples with sugar, cinnamon, lemon juice and flour.","Line pie dish with bottom crust.","Fill with apple mixture and dot with butter.","Cover with top crust, crimp edges.","Bake 45–50 minutes until golden."] },
+      { id:"d06", name:"Chocolate Chip Cookies", image:"https://source.unsplash.com/800x600/?cookies,chocolate", desc:"Soft and chewy chocolate chip cookies.", ingredients:["200 g flour","100 g sugar","100 g brown sugar","150 g butter","2 eggs","1 tsp vanilla extract","1 tsp baking soda","200 g chocolate chips","Pinch of salt"], steps:["Preheat oven to 175 °C.","Cream butter and sugars.","Beat in eggs and vanilla.","Mix in flour, baking soda, salt.","Fold in chocolate chips.","Scoop dough onto baking sheet.","Bake 10–12 minutes until golden around edges."] },
+      { id:"d07", name:"Panna Cotta", image:"https://source.unsplash.com/800x600/?panna,cotta", desc:"Silky Italian dessert made with cream and gelatin.", ingredients:["2 cups heavy cream","1 cup milk","100 g sugar","2 tsp vanilla extract","2 tsp gelatin powder","3 tbsp cold water"], steps:["Sprinkle gelatin over cold water and let bloom.","Heat cream, milk and sugar until hot but not boiling.","Remove from heat, stir in vanilla and gelatin.","Pour into molds.","Refrigerate for at least 4 hours until set."] },
+      { id:"d08", name:"Lemon Tart", image:"https://source.unsplash.com/800x600/?lemon,tart", desc:"Tangy lemon tart with buttery crust.", ingredients:["1 tart shell (pre-baked)","3 lemons (juice and zest)","150 g sugar","3 eggs","150 g butter"], steps:["Preheat oven to 160 °C.","Whisk lemon juice, zest, sugar and eggs.","Melt butter and combine with lemon mixture.","Pour into tart shell.","Bake for 25–30 minutes until filling sets."] },
+      { id:"d09", name:"Chocolate Mousse", image:"https://source.unsplash.com/800x600/?chocolate,mousse", desc:"Light and airy chocolate mousse.", ingredients:["200 g dark chocolate","3 eggs, separated","50 g sugar","1 cup heavy cream","Pinch of salt"], steps:["Melt chocolate and cool slightly.","Beat egg yolks with half the sugar.","Whip cream until soft peaks.","Whisk egg whites with remaining sugar and salt until stiff.","Fold yolks into chocolate, then fold in whipped cream, then egg whites.","Refrigerate for at least 2 hours before serving."] },
+      { id:"d10", name:"Carrot Cake", image:"https://source.unsplash.com/800x600/?carrot,cake", desc:"Moist carrot cake with cream cheese frosting.", ingredients:["200 g flour","200 g sugar","3 eggs","200 ml vegetable oil","300 g grated carrot","1 tsp cinnamon","1 tsp baking powder","1/2 tsp baking soda","200 g cream cheese","50 g butter","100 g powdered sugar","1 tsp vanilla extract"], steps:["Preheat oven to 180 °C.","Mix flour, sugar, cinnamon, baking powder, baking soda.","Beat eggs and oil, combine with dry mix.","Fold in grated carrot.","Pour batter into a cake tin.","Bake 40–45 minutes.","Beat cream cheese, butter, powdered sugar and vanilla for frosting.","Cool cake and frost."] },
+      { id:"d11", name:"Banana Bread", image:"https://source.unsplash.com/800x600/?banana,bread", desc:"Soft and flavorful banana bread.", ingredients:["3 ripe bananas","200 g flour","150 g sugar","1 egg","75 g butter","1 tsp baking soda","Pinch of salt","1 tsp vanilla extract"], steps:["Preheat oven to 175 °C.","Mash bananas.","Cream butter and sugar.","Add egg and vanilla.","Mix in bananas.","Fold in flour, baking soda and salt.","Pour into a loaf tin.","Bake 50–60 minutes until a skewer comes out clean."] },
+      { id:"d12", name:"Creme Brulee", image:"https://source.unsplash.com/800x600/?creme,brulee", desc:"Rich custard with caramelized sugar top.", ingredients:["500 ml heavy cream","5 egg yolks","100 g sugar","1 vanilla bean or extract","2 tbsp brown sugar"], steps:["Preheat oven to 150 °C.","Heat cream and vanilla until hot.","Whisk egg yolks with sugar.","Slowly pour hot cream into yolks while whisking.","Pour into ramekins.","Bake in water bath for 40 minutes.","Chill.","Sprinkle brown sugar on top and torch or broil until caramelized."] },
+      { id:"d13", name:"Tart Tatin", image:"https://source.unsplash.com/800x600/?tart,tatin", desc:"Upside-down caramelized apple tart.", ingredients:["6 apples","100 g sugar","50 g butter","1 sheet puff pastry"], steps:["Preheat oven to 190 °C.","Melt sugar in a pan to make caramel.","Add butter and swirl.","Arrange peeled apple halves in the caramel.","Cover with puff pastry, tucking edges.","Bake 25–30 minutes until pastry is golden.","Invert onto a plate carefully."] },
+      { id:"d14", name:"Chocolate Éclairs", image:"https://source.unsplash.com/800x600/?eclairs,chocolate", desc:"Choux pastry filled with cream and topped with chocolate.", ingredients:["125 ml water","50 g butter","75 g flour","2 eggs","250 ml whipped cream or pastry cream","100 g dark chocolate","2 tbsp cream"], steps:["Preheat oven to 200 °C.","Bring water and butter to boil.","Stir in flour to make choux dough.","Remove from heat, beat in eggs one by one.","Pipe into éclair shapes.","Bake 20–25 minutes until puffed.","Let cool, then fill with cream.","Melt chocolate with cream and top éclairs."] },
+      { id:"d15", name:"Pavlova", image:"https://source.unsplash.com/800x600/?pavlova,dessert", desc:"Meringue dessert topped with whipped cream and fruit.", ingredients:["4 egg whites","200 g sugar","1 tsp cornflour","1 tsp white vinegar","1 cup whipped cream","Mixed berries"], steps:["Preheat oven to 120 °C.","Beat egg whites until soft peaks.","Gradually add sugar, beat until stiff peaks.","Fold in cornflour and vinegar.","Shape meringue on a baking tray.","Bake for 1.5 hours, then cool with oven door ajar.","Top with whipped cream and berries."] },
+      { id:"d16", name:"Rice Pudding", image:"https://source.unsplash.com/800x600/?rice,pudding", desc:"Creamy comforting rice pudding.", ingredients:["1 cup short‑grain rice","4 cups milk","100 g sugar","1 tsp vanilla extract","Pinch of salt","Cinnamon (optional)"], steps:["Rinse rice.","Bring milk, sugar, salt to a gentle simmer.","Add rice and cook on low heat, stirring frequently.","Simmer until rice is tender and mixture thickens.","Stir in vanilla.","Serve warm or chilled, optionally with cinnamon."] },
+      { id:"d17", name:"Molten Chocolate Lava Cake", image:"https://source.unsplash.com/800x600/?lava,cake", desc:"Individual chocolate cakes with gooey molten centers.", ingredients:["100 g dark chocolate","100 g butter","2 eggs","2 egg yolks","50 g sugar","25 g flour","Butter and cocoa powder for ramekins"], steps:["Preheat oven to 220 °C.","Butter and dust ramekins with cocoa powder.","Melt chocolate and butter.","Whisk eggs, yolks and sugar until pale.","Fold in chocolate mixture and then flour.","Divide into ramekins.","Bake 12 minutes until edges are set but center is soft."] },
+      { id:"d18", name:"Fruit Tart", image:"https://source.unsplash.com/800x600/?fruit,tart", desc:"Tart shell filled with custard and topped with fresh fruit.", ingredients:["1 tart shell","250 ml pastry cream","Assorted fresh fruit (berries, kiwi, peach)","2 tbsp apricot jam"], steps:["Prebake tart shell if needed.","Fill with chilled pastry cream.","Arrange fruit on top.","Warm apricot jam and brush over fruit to glaze."] },
+      { id:"d19", name:"Banoffee Pie", image:"https://source.unsplash.com/800x600/?banoffee,pie", desc:"Sweet pie made with bananas, dulce de leche and cream.", ingredients:["1 can dulce de leche","3 bananas","1 pre-made biscuit crust","300 ml whipped cream","Chocolate shavings"], steps:["Spread dulce de leche over crust.","Slice bananas and place on top.","Pipe or spread whipped cream over bananas.","Sprinkle chocolate shavings on top.","Chill before serving."] },
+      { id:"d20", name:"Chocolate Truffles", image:"https://source.unsplash.com/800x600/?chocolate,truffles", desc:"Rich chocolate truffles rolled in cocoa.", ingredients:["200 g dark chocolate","100 ml heavy cream","50 g butter","Cocoa powder or nuts to coat"], steps:["Heat cream until just simmering.","Pour over chopped chocolate, let sit.","Stir until smooth, add butter.","Refrigerate until firm.","Scoop into small balls and roll in cocoa or chopped nuts."] },
+    ],
+    drinks: [
+      { id:"dr01", name:"Mojito (Mocktail)", image:"image/various-summer-mocktails-drinks_136354-36966.avif", desc:"Refreshing mint and lime mocktail.", ingredients:["10 mint leaves","1 lime","2 tbsp sugar","1 cup soda water","Ice cubes"], steps:["Muddle mint leaves, sugar and lime juice.","Fill glass with ice.","Pour soda water over ice.","Stir gently and garnish with a lime wedge."] },
+      { id:"dr02", name:"Strawberry Smoothie", image:"https://source.unsplash.com/800x600/?strawberry,smoothie", desc:"Creamy smoothie made with strawberries and banana.", ingredients:["1 cup fresh strawberries","1 banana","1 cup yogurt","1/2 cup milk","1 tbsp honey"], steps:["Add strawberries, banana, yogurt, milk and honey to blender.","Blend until smooth.","Pour into glasses and serve chilled."] },
+      { id:"dr03", name:"Iced Coffee", image:"https://source.unsplash.com/800x600/?iced,coffee", desc:"Cold brewed coffee over ice with milk.", ingredients:["1 cup strong cold‑brew coffee","1/2 cup milk","2 tsp sugar (optional)","Ice cubes"], steps:["Fill a glass with ice cubes.","Pour over cold‑brew coffee.","Add milk and sugar to taste.","Stir and serve."] },
+      { id:"dr04", name:"Green Detox Juice", image:"https://source.unsplash.com/800x600/?green,juice", desc:"Healthy juice with spinach, apple and cucumber.", ingredients:["2 cups spinach","1 green apple","1 cucumber","1 lemon","1 cup water"], steps:["Wash all produce.","Cut apple, cucumber and lemon.","Blend spinach, apple, cucumber, lemon and water.","Strain if you prefer a smoother texture.","Serve chilled."] },
+      { id:"dr05", name:"Mango Lassi", image:"https://source.unsplash.com/800x600/?mango,lassi", desc:"Creamy yogurt-based mango drink.", ingredients:["1 cup ripe mango chunks","1 cup plain yogurt","1/2 cup milk","2 tbsp sugar","A pinch of cardamom"], steps:["Blend mango, yogurt, milk, sugar and cardamom until smooth.","Pour into glasses.","Serve cold."] },
+      { id:"dr06", name:"Lemon Iced Tea", image:"https://source.unsplash.com/800x600/?lemon,icedtea", desc:"Chilled iced tea with a lemon twist.", ingredients:["4 tea bags","4 cups water","1/2 cup sugar","2 lemons","Ice cubes"], steps:["Boil water and steep tea bags for 5 minutes.","Remove tea bags and stir in sugar until dissolved.","Squeeze lemons and add juice.","Let cool, then refrigerate.","Serve over ice with lemon slices."] },
+      { id:"dr07", name:"Hot Chocolate", image:"https://source.unsplash.com/800x600/?hot,chocolate", desc:"Creamy hot chocolate topped with whipped cream.", ingredients:["2 cups milk","200 g dark chocolate","2 tbsp sugar","1 tsp vanilla","Whipped cream (optional)"], steps:["Heat milk gently until steaming.","Add chopped chocolate and sugar.","Stir until chocolate melts and mixture is smooth.","Stir in vanilla.","Serve with whipped cream on top."] },
+      { id:"dr08", name:"Cappuccino", image:"https://source.unsplash.com/800x600/?cappuccino", desc:"Classic cappuccino with espresso and frothy milk.", ingredients:["1 shot espresso","1 cup milk","Sugar (optional)"], steps:["Make a shot of espresso.","Steam milk and froth it.","Pour espresso into a cup.","Pour steamed milk over espresso, holding back foam.","Top with foam and add sugar if desired."] },
+      { id:"dr09", name:"Berry Infused Water", image:"https://source.unsplash.com/800x600/?berry,water", desc:"Hydrating water infused with mixed berries.", ingredients:["1 cup strawberries","1/2 cup blueberries","1/2 cup raspberries","1 litre cold water"], steps:["Muddle berries gently at bottom of a pitcher.","Fill pitcher with cold water.","Let chill in fridge for at least 2 hours.","Serve over ice if desired."] },
+      { id:"dr10", name:"Chai Latte", image:"https://source.unsplash.com/800x600/?chai,latte", desc:"Spiced Indian chai with steamed milk.", ingredients:["2 cups water","4 black tea bags","2 cloves","1 cinnamon stick","4 cardamom pods","1-inch piece ginger","1 cup milk","2 tbsp sugar"], steps:["In a saucepan, boil water with cloves, cinnamon, cardamom and ginger.","Add tea bags and simmer 3 minutes.","Stir in milk and sugar.","Bring to a gentle boil, then strain and serve hot."] },
+      { id:"dr11", name:"Pineapple Coconut Smoothie", image:"https://source.unsplash.com/800x600/?pineapple,smoothie", desc:"Tropical smoothie with pineapple and coconut milk.", ingredients:["1 cup pineapple chunks","1 cup coconut milk","1 banana","1 tbsp honey"], steps:["Combine pineapple, coconut milk, banana and honey in a blender.","Blend until smooth.","Serve chilled."] },
+      { id:"dr12", name:"Espresso Martini (Mocktail)", image:"https://source.unsplash.com/800x600/?espresso,martini", desc:"Coffee-flavoured mocktail with espresso and syrup.", ingredients:["1 shot espresso","2 tbsp coffee syrup","1/2 cup cold water","Ice cubes"], steps:["Brew espresso and let cool.","Shake espresso, syrup and cold water with ice.","Strain into a martini glass.","Garnish with coffee beans."] },
+      { id:"dr13", name:"Mint Lemonade", image:"https://source.unsplash.com/800x600/?mint,lemonade", desc:"Cooling lemonade with fresh mint.", ingredients:["1 cup lemon juice","1/2 cup sugar","4 cups water","1/2 cup mint leaves","Ice cubes"], steps:["Muddle mint leaves with sugar.","Add lemon juice and water.","Stir to combine.","Refrigerate until cold.","Serve over ice, garnished with mint."] },
+      { id:"dr14", name:"Watermelon Juice", image:"https://source.unsplash.com/800x600/?watermelon,juice", desc:"Freshly blended watermelon juice.", ingredients:["4 cups watermelon cubes","1 lime","1 tbsp sugar (optional)","Ice cubes"], steps:["Blend watermelon cubes and lime juice.","Add sugar if desired.","Serve over ice."] },
+      { id:"dr15", name:"Matcha Latte", image:"https://source.unsplash.com/800x600/?matcha,latte", desc:"Smooth matcha tea latte with milk foam.", ingredients:["2 tsp matcha powder","2 tbsp hot water","1 cup milk","1 tsp honey (optional)"], steps:["Whisk matcha with hot water until smooth.","Steam milk.","Pour milk into matcha mixture.","Add foam on top.","Sweeten with honey if you like."] },
+      { id:"dr16", name:"Hot Toddy (Non‑Alcoholic)", image:"https://source.unsplash.com/800x600/?hot,toddy", desc:"Warm comforting drink with ginger and lemon.", ingredients:["1 cup hot water","1 lemon slice","1 tbsp honey","1 inch ginger, sliced","1 cinnamon stick (optional)"], steps:["Boil water with ginger and cinnamon.","Remove from heat, add lemon slice and honey.","Stir until honey dissolves.","Serve warm."] },
+      { id:"dr17", name:"Orange Mimosa (Mocktail)", image:"https://source.unsplash.com/800x600/?orange,mimosa", desc:"Sparkling orange mocktail.", ingredients:["2 cups fresh orange juice","2 cups sparkling water or soda","Ice cubes"], steps:["Chill orange juice and sparkling water.","Fill glasses halfway with orange juice.","Top with sparkling water.","Add ice and serve."] },
+      { id:"dr18", name:"Iced Matcha Tea", image:"https://source.unsplash.com/800x600/?iced,matcha", desc:"Cold matcha tea over ice.", ingredients:["2 tsp matcha powder","1/4 cup hot water","1.5 cups cold water","Ice cubes","Honey (optional)"], steps:["Whisk matcha with hot water until frothy.","Pour into a glass filled with cold water and ice.","Sweeten with honey if desired."] },
+      { id:"dr19", name:"Chocolate Milkshake", image:"https://source.unsplash.com/800x600/?chocolate,milkshake", desc:"Thick and creamy chocolate milkshake.", ingredients:["2 cups vanilla ice cream","1 cup milk","3 tbsp chocolate syrup","Whipped cream (optional)"], steps:["Blend ice cream, milk and chocolate syrup until smooth.","Pour into a glass.","Top with whipped cream if desired."] },
+      { id:"dr20", name:"Ginger Lemon Tea", image:"https://source.unsplash.com/800x600/?ginger,tea", desc:"Soothing tea with ginger and lemon.", ingredients:["2 cups water","1-inch piece of ginger, sliced","1 lemon","1 tbsp honey"], steps:["Boil water with ginger slices.","Add lemon juice.","Simmer 2 minutes.","Remove from heat, stir in honey.","Serve hot."] },
+    ]
+  };
+
+  /************************************************************
+   * Utility & UI functions
+   ************************************************************/
+  const app = document.getElementById('mainContent');
+  const navLinks = document.querySelectorAll('nav a');
+  const modal = document.getElementById('modal');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalBody = document.getElementById('modalBody');
+  const modalClose = document.getElementById('modalClose');
+  const downloadBtn = document.getElementById('downloadBtn');
+  const themeToggle = document.getElementById('themeToggle');
+
+  // Navigation click handlers
+  navLinks.forEach(a => a.addEventListener('click', () => {
+    navLinks.forEach(x=>x.classList.remove('active'));
+    a.classList.add('active');
+    loadPage(a.dataset.page);
+  }));
+
+  // Theme toggle
+  themeToggle.addEventListener('click', () => {
+    const root = document.body;
+    const current = root.getAttribute('data-theme');
+    if (current === 'light') {
+      root.setAttribute('data-theme','dark'); themeToggle.textContent = 'Light';
+    } else {
+      root.setAttribute('data-theme','light'); themeToggle.textContent = 'Dark';
+    }
+  });
+
+  // Modal handlers
+  modalClose.addEventListener('click', closeModal);
+  modal.addEventListener('click', (e)=>{ if(e.target===modal) closeModal() });
+
+  function openModal() { modal.classList.add('open'); modal.setAttribute('aria-hidden','false'); }
+  function closeModal(){ modal.classList.remove('open'); modal.setAttribute('aria-hidden','true'); }
+
+  // Start page
+  loadPage('home');
+
+  function loadPage(page){
+    if (page === 'home') return renderHome();
+    if (page === 'chatbot') return renderChatbot();
+    return renderCategory(page);
+  }
+
+  /***************** HOME *****************/
+  function renderHome(){
+    // show grid of category cards + search
+    app.innerHTML = `
+      <section class="hero">
+        <div class="left">
+          <h1>World Taste Recipes</h1>
+          <div class="muted">Explore recipes by category — click any card to open.</div>
+        </div>
+
+        <div class="search">
+          <input id="searchInput" placeholder="Search recipes, e.g. 'biryani'">
+          <button class="btn small" id="searchBtn">Search</button>
+          <div class="spacer"></div>
+        </div>
+      </section>
+
+      <section>
+        <h2 style="margin:0 0 10px 0">Categories</h2>
+        <div class="grid" id="categoryGrid"></div>
+      </section>
+
+      <section style="margin-top:18px">
+        <h2 style="margin:0 0 10px 0">Featured Sri Lankan Recipes</h2>
+        <div id="featured" class="grid"></div>
+      </section>
+    `;
+
+    // build category cards
+    const categoryGrid = document.getElementById('categoryGrid');
+    Object.keys(recipes).forEach(cat=>{
+      const items = recipes[cat];
+      const img = items[0]?.image || `https://source.unsplash.com/800x600/?${cat},food`;
+      const card = document.createElement('div'); card.className='card';
+      card.innerHTML = `
+        <img src="${img}" alt="${cat}">
+        <div class="card-body">
+          <h3>${format(cat)}</h3>
+          <div class="muted">${items.length} recipes</div>
+          <div style="margin-top:8px"><button class="btn small" data-cat="${cat}">Open</button></div>
+        </div>`;
+      categoryGrid.appendChild(card);
+      card.querySelector('button').addEventListener('click', ()=>{ renderCategory(cat) });
+    });
+
+    // featured Sri Lankan (first 6)
+    const featured = document.getElementById('featured');
+    recipes.srilanka.slice(0,6).forEach(r=>{
+      const el = document.createElement('div'); el.className='card';
+      el.innerHTML = `
+        <img src="${r.image}" alt="${r.name}">
+        <div class="card-body">
+          <h3>${r.name}</h3>
+          <div class="muted">${r.desc}</div>
+          <div style="margin-top:8px"><button class="btn small" data-id="${r.id}" data-cat="srilanka">View</button></div>
+        </div>`;
+      featured.appendChild(el);
+      el.querySelector('button').addEventListener('click', ()=> openRecipe('srilanka', r.id));
+    });
+
+    // search
+    document.getElementById('searchBtn').addEventListener('click', ()=> {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      if (!q) { alert('Type a search term'); return; }
+      const results = searchRecipes(q);
+      renderSearchResults(q, results);
+    });
+
+    // enter key on search
+    document.getElementById('searchInput').addEventListener('keydown', (e)=>{ if(e.key==='Enter') document.getElementById('searchBtn').click(); });
+  }
+
+  /***************** CATEGORY *****************/
+  function renderCategory(category){
+    const items = recipes[category] || [];
+    app.innerHTML = `
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px">
+        <div>
+          <h2 style="margin:0">${format(category)}</h2>
+          <div class="muted">${items.length} recipes</div>
+        </div>
+        <div class="row">
+          <button class="chip" id="backHome">← Back Home</button>
+          <button class="chip" id="sortBtn">Sort A→Z</button>
+        </div>
+      </div>
+
+      <div id="categoryGrid" class="grid"></div>
+    `;
+
+    document.getElementById('backHome').addEventListener('click', ()=> loadPage('home'));
+    document.getElementById('sortBtn').addEventListener('click', ()=>{
+      items.sort((a,b)=> a.name.localeCompare(b.name));
+      renderCategory(category); // re-render
+    });
+
+    const grid = document.getElementById('categoryGrid');
+    if (items.length === 0) {
+      grid.innerHTML = `<div class="muted">No recipes yet in this category. You can add them to the 'recipes' object in code.</div>`;
+      return;
+    }
+
+    items.forEach(r=>{
+      const card = document.createElement('div'); card.className='card';
+      card.innerHTML = `
+        <img src="${r.image}" alt="${r.name}">
+        <div class="card-body">
+          <h3>${r.name}</h3>
+          <div class="muted">${r.desc || ''}</div>
+          <div style="margin-top:8px"><button class="btn small" data-id="${r.id}" data-cat="${category}">View Recipe</button></div>
+        </div>`;
+      grid.appendChild(card);
+      card.querySelector('button').addEventListener('click', ()=> openRecipe(category, r.id));
+    });
+  }
+
+  /***************** RECIPE DETAIL / MODAL *****************/
+  function openRecipe(category, id){
+    const item = (recipes[category] || []).find(x=>x.id === id);
+    if (!item) { alert('Recipe not found'); return; }
+
+    // prepare modal content
+    modalTitle.textContent = item.name;
+    modalBody.innerHTML = `
+      <div class="recipe-page">
+        <div>
+          <img src="${item.image}" alt="${item.name}">
+          <div style="margin-top:8px" class="muted">${item.country ? item.country : ''}</div>
+          <div style="margin-top:8px" class="row">
+            <button class="btn small" id="viewFull">Open Full Page</button>
+            <button class="chip small" id="copyBtn">Copy Ingredients</button>
+            <a class="chip small" id="videoLink" href="#" target="_blank" style="text-decoration:none">Open Video</a>
+          </div>
+        </div>
+
+        <div>
+          <p style="margin-top:0">${item.desc || ''}</p>
+
+          <h4>Ingredients</h4>
+          <div class="ingredients">${(item.ingredients || []).map(i=>`<div>• ${i}</div>`).join('')}</div>
+
+          <h4 style="margin-top:10px">Steps</h4>
+          <div class="steps">${(item.steps || []).map((s,i)=>`<p><b>Step ${i+1}:</b> ${s}</p>`).join('')}</div>
+        </div>
+      </div>
+    `;
+
+    // video link logic: if item.video present use else hide
+    const videoLink = document.getElementById('videoLink');
+    if (item.video) { videoLink.href = item.video; videoLink.style.display='inline-block'; } else { videoLink.style.display='none'; }
+
+    // copy ingredients
+    document.getElementById('copyBtn').addEventListener('click', ()=>{
+      const txt = (item.ingredients || []).join('\\n');
+      navigator.clipboard?.writeText(txt).then(()=> alert('Ingredients copied to clipboard'));
+    });
+
+    // open full page (navigates to a dedicated view)
+    document.getElementById('viewFull').addEventListener('click', ()=>{
+      renderRecipePage(category, id);
+      closeModal();
+    });
+
+    // download handler
+    downloadBtn.onclick = ()=> downloadRecipeTxt(item);
+
+    openModal();
+  }
+
+  // Recipe full view (non-modal)
+  function renderRecipePage(category, id){
+    const item = (recipes[category] || []).find(x=>x.id === id);
+    if (!item) { alert('Not found'); return; }
+
+    app.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px">
+        <div>
+          <h2 style="margin:0">${item.name}</h2>
+          <div class="muted">${item.country || format(category)}</div>
+        </div>
+        <div class="row">
+          <button class="btn small" id="downloadFull">Download</button>
+          <button class="chip" id="backCat">← Back to ${format(category)}</button>
+        </div>
+      </div>
+
+      <div class="recipe-page">
+        <div>
+          <img src="${item.image}" alt="${item.name}">
+          <div style="margin-top:10px" class="muted">${item.desc || ''}</div>
+        </div>
+
+        <div>
+          <h4>Ingredients</h4>
+          <div class="ingredients">${(item.ingredients || []).map(i=>`<div>• ${i}</div>`).join('')}</div>
+
+          <h4 style="margin-top:10px">Steps</h4>
+          <div class="steps">${(item.steps || []).map((s,i)=>`<p><b>Step ${i+1}:</b> ${s}</p>`).join('')}</div>
+
+          <div style="margin-top:12px">
+            <button class="btn" id="shareBtn">Share (Copy)</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('backCat').addEventListener('click', ()=> renderCategory(category));
+    document.getElementById('downloadFull').addEventListener('click', ()=> downloadRecipeTxt(item));
+    document.getElementById('shareBtn').addEventListener('click', ()=>{
+      const txt = `${item.name}\\n\\nIngredients:\\n${(item.ingredients||[]).join('\\n')}\\n\\nSteps:\\n${(item.steps||[]).map((s,i)=>`Step ${i+1}: ${s}`).join('\\n')}`;
+      navigator.clipboard?.writeText(txt).then(()=> alert('Recipe copied to clipboard'));
+    });
+  }
+
+  // download recipe simple txt
+  function downloadRecipeTxt(item){
+    const content = `${item.name}\\n\\n${item.desc || ''}\\n\\nIngredients:\\n${(item.ingredients||[]).join('\\n')}\\n\\nSteps:\\n${(item.steps||[]).map((s,i)=>`Step ${i+1}: ${s}`).join('\\n')}`;
+    const blob = new Blob([content], { type: 'text/plain' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (item.name || 'recipe') + '.txt';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  /***************** SEARCH *****************/
+  function searchRecipes(q){
+    const results = [];
+    const query = q.toLowerCase();
+    Object.keys(recipes).forEach(cat=>{
+      recipes[cat].forEach(r=>{
+        const hay = [r.name, r.desc, (r.ingredients||[]).join(' '), (r.steps||[]).join(' ')].join(' ').toLowerCase();
+        if (hay.includes(query)) results.push({...r, category:cat});
+      });
+    });
+    return results;
+  }
+
+  function renderSearchResults(q, results){
+    app.innerHTML = `
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px">
+        <div>
+          <h2 style="margin:0">Search: "${q}"</h2>
+          <div class="muted">${results.length} results</div>
+        </div>
+        <div><button class="chip" id="backHome2">← Back Home</button></div>
+      </div>
+
+      <div id="searchGrid" class="grid"></div>
+    `;
+
+    document.getElementById('backHome2').addEventListener('click', ()=> loadPage('home'));
+
+    const grid = document.getElementById('searchGrid');
+    if (results.length === 0) {
+      grid.innerHTML = `<div class="muted">No recipes matched your search.</div>`;
+      return;
+    }
+    results.forEach(r=>{
+      const card = document.createElement('div'); card.className='card';
+      card.innerHTML = `<img src="${r.image}"><div class="card-body"><h3>${r.name}</h3><div class="muted">${format(r.category)}</div><p class="muted">${r.desc || ''}</p><div style="margin-top:8px"><button class="btn small" data-cat="${r.category}" data-id="${r.id}">Open</button></div></div>`;
+      grid.appendChild(card);
+      card.querySelector('button').addEventListener('click', ()=> openRecipe(r.category, r.id));
+    });
+  }
+
+  /***************** CHATBOT (local placeholder) *****************/
+  function renderChatbot(){
+    app.innerHTML = `
+      <h2>Recipe Support Assistant</h2>
+      <p class="muted">Ask for a recipe, or choose a sample question. (This is a local helper. To connect to OpenAI, add your API key in the fetch call — see comments.)</p>
+
+      <div style="display:flex; gap:12px; margin-bottom:10px">
+        <textarea id="chatInput" rows="3" placeholder="Ask: How to make chicken biryani?" style="flex:1; padding:8px; border-radius:8px; border:1px solid var(--border)"></textarea>
+        <div style="display:flex; flex-direction:column; gap:8px">
+          <button class="btn" id="askBtn">Ask</button>
+          <button class="chip" id="sample">Sample</button>
+        </div>
+      </div>
+
+      <div id="chatResponse" style="background:var(--card); padding:12px; border-radius:8px; border:1px solid var(--border)"></div>
+    `;
+
+    document.getElementById('sample').addEventListener('click', ()=> {
+      document.getElementById('chatInput').value = 'Give me a simple chicken biryani recipe with steps and ingredients.';
+    });
+
+    document.getElementById('askBtn').addEventListener('click', async ()=>{
+      const q = document.getElementById('chatInput').value.trim();
+      const out = document.getElementById('chatResponse');
+      if (!q) { out.innerHTML='<div class="muted">Type a question.</div>'; return; }
+
+      out.innerHTML = '<i class="muted">Generating a helpful answer (local mode)...</i>';
+
+      // Local simple helper — tries to find matching recipe or returns a generic template
+      // This is offline; to use OpenAI: replace the block below with a secure server-side call that uses your key.
+      const found = findBestMatch(q);
+      if (found) {
+        out.innerHTML = `<strong>${found.name}</strong><div class="muted">${found.desc || ''}</div>
+          <h4>Ingredients</h4><div class="ingredients">${(found.ingredients||[]).map(i=>`<div>• ${i}</div>`).join('')}</div>
+          <h4 style="margin-top:8px">Steps</h4><div class="steps">${(found.steps||[]).map((s,i)=>`<p><b>Step ${i+1}:</b> ${s}</p>`).join('')}</div>
+        `;
+      } else {
+        // fallback: generic recipe template
+        out.innerHTML = `<strong>Generic recipe template</strong>
+          <p class="muted">I couldn't find an exact match, here's a quick template you can adapt:</p>
+          <h4>Ingredients</h4><div class="ingredients"><div>• 500g main ingredient</div><div>• Spices</div><div>• Salt to taste</div></div>
+          <h4 style="margin-top:8px">Steps</h4><div class="steps"><p><b>Step 1:</b> Prepare the main ingredient.</p><p><b>Step 2:</b> Cook with spices and liquids until done.</p><p><b>Step 3:</b> Serve hot.</p></div>
+        `;
+      }
+    });
+  }
+
+  // naive best-match (search by keywords)
+  function findBestMatch(q){
+    const ql = q.toLowerCase();
+    let best = null;
+    Object.keys(recipes).forEach(cat=>{
+      recipes[cat].forEach(r=>{
+        const hay = [r.name, r.desc, (r.ingredients||[]).join(' ')].join(' ').toLowerCase();
+        if (hay.includes(ql)) best = r;
+      });
+    });
+    return best;
+  }
+
+  /***************** Helpers *****************/
+  function format(str){
+    if (!str) return '';
+    return str.replace(/(^|-)/g, ' ').replace(/\b\w/g, c=>c.toUpperCase()).trim();
+  }
+
+  // Optional: expose a function to add recipes dynamically (dev)
+  function addRecipe(category, recipeObj){
+    if (!recipes[category]) recipes[category] = [];
+    recipes[category].push(recipeObj);
+  }
+  window.addRecipe = addRecipe;
+
+  </script>
+</body>
+</html>
